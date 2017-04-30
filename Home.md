@@ -10,6 +10,10 @@
 2. maxFileSize to max size for uploads file (! it must be less than max_post_size and upload_max_filesize)
 3. Change site_url to dicts on your site
 
+# API
+## Получение задания
+Обратившись к get_job.php, страница вернет json в формате {name:"название таска", url:"путь до hccap файла на сервере для скачивания", [массив url'ов для скачивания словарей]}
+
 # Установка
 ## База данных
 1. Создать базу wpa с пользователем, имеющим доступ к ней
