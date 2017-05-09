@@ -17,14 +17,14 @@
 2. Клиент скачивает таск и **i** словарь. 
 3. Запускается брут и клиент передает в формате JSON данные в put_job.php формата {status_job:"статус", task_id: "task_id", dict_id:"dict_id"}. Где статус = "start
 . Тем самым сообщая серверу какое задание и какой словарь сейчас выполняется.
-4. По окончанию выполнения одного словаря, клиент передает серверу в put_job.php JSON формата {status_job:"статус", task_id: "task_id", dict_id:"dict_id", task_status="task_status", dict_status="dict_status", net_key;"net_key"}, но статус = "finish". task_status - статус выполнения таска, завершен успешно (передается пароль в net_key), завершен безуспешно (т.е. словарь прогнал, но пароль не нашел (net_key пустой)). dict_status - статус словаря, должен быть равен 1.
+4. По окончанию выполнения одного словаря, клиент передает серверу в put_job.php JSON формата {job_status:"статус", task_id: "task_id", dict_id:"dict_id", task_status="task_status", dict_status="dict_status", net_key;"net_key"}, но статус = "finish". task_status - статус выполнения таска, завершен успешно (передается пароль в net_key), завершен безуспешно (т.е. словарь прогнал, но пароль не нашел (net_key пустой)). dict_status - статус словаря, должен быть равен 1.
 После того как один словарь прогнали клиент возвращается к шагу 2, тем самым скачивая второй, третий и т.д. словарь.
 
 ## Получение задания (get_job.php)
 Сервер возвращает на запрос к get_job.php JSON формата {id:"ид_таска", name:"имя таска", url:"путь для скачивания таска", {"номер словаря" : "путь для скачивания словаря"}}
 
 ## Загрузка таска (put_job.php)
-На сервер в файл put_job.php в JSON формата {status_job:"статус", task_id: "task_id", dict_id:"dict_id", task_status="task_status", dict_status="dict_status", net_key;"net_key"} отправляют данные.
+На сервер в файл put_job.php в JSON формата {job_status:"статус", task_id: "task_id", dict_id:"dict_id", task_status="task_status", dict_status="dict_status", net_key;"net_key"} отправляют данные.
 
 # Установка
 ## База данных
