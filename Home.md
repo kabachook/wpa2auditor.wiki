@@ -1,41 +1,95 @@
 # Installation
 ## Database
-1. Create database wpa with user which can acces it.
-2. Change settings (db, user, pass, host) in conf.php 
-3. Import to your database wpa.sql from db/
+1. Create database _wpa_ with user which can access it.
+2. Change settings (db, user, pass, host) in conf.php:
+``` php
+//DB Configuration
+$cfg_db_host='127.0.0.1';
+$cfg_db_user='wpa';
+$cfg_db_pass='wpapass';
+$cfg_db_name='wpa';
 
-## Upload files
-### Change in conf.php 
-1. targetFolder to location dicts folder on your server
-2. maxFileSize to max size for uploads file (! it must be less than max_post_size and upload_max_filesize)
-3. Change site_url to dicts on your site
+//Dicts settings
+//Change to folder where we need to upload dicts
+$cfg_dicts_targetFolder = "/usr/www/dicts"; //Must be hosted by server
+$cfg_dicts_maxFileSize = 1e+8;
+
+//Site
+$cfg_site_url = 'http://yoursite.com/';
+
+//Tasks
+$cfg_tasks_targetFolder = "/usr/www/tasks/"; //Must be hosted by server
+$cfg_tasks_maxFileSize = 1e+3;
+```
+3. Import to your database wpa.sql from db
 
 # API
-## Клиент - Сервер
-Клиент = К, Сервер = С
-1. К запрашивает у С данные о задании через get_job.php. С отдает json формата {id:"ид_таска", name:"имя таска", url:"путь для скачивания таска", {"номер словаря" : "путь для скачивания словаря"}}
-2. Клиент скачивает таск и **i** словарь. 
-3. Запускается брут и клиент передает в формате JSON данные в put_job.php формата {status_job:"статус", task_id: "task_id", dict_id:"dict_id"}. Где статус = "start
-. Тем самым сообщая серверу какое задание и какой словарь сейчас выполняется.
-4. По окончанию выполнения одного словаря, клиент передает серверу в put_job.php JSON формата {job_status:"статус", task_id: "task_id", dict_id:"dict_id", task_status="task_status", dict_status="dict_status", net_key;"net_key"}, но статус = "finish". task_status - статус выполнения таска, завершен успешно (передается пароль в net_key), завершен безуспешно (т.е. словарь прогнал, но пароль не нашел (net_key пустой)). dict_status - статус словаря, должен быть равен 1.
-После того как один словарь прогнали клиент возвращается к шагу 2, тем самым скачивая второй, третий и т.д. словарь.
 
-## Получение задания (get_job.php)
-Сервер возвращает на запрос к get_job.php JSON формата {id:"ид_таска", name:"имя таска", url:"путь для скачивания таска", {"номер словаря" : "путь для скачивания словаря"}}
+1. Client request tasks using GET method at url `http://yoursite.com/?get_job`
+2. Server sends data in json:
+``` 
+{
+	"id": "1",
+	"name": "somename",
+	"type": "1", // 0 for wpa2psk, 1 for wpa2eap
+        //url, hash for 0; username, challenge, response for  1
+	"username": "NEVELNII",
+	"challenge": "TUGYCAIUhocgvsyfiuagcilhoisgvuakfygi",
+	"response": "wuut7fygwealiuvbwa",
+	//dicts
+        "dicts": [
+		{
+			"dict_id": "14",
+			"dict_url": "http:\/\/inlovewith.space\/dev\/web\/dicts\/cow.txt",
+			"dict_hash": "b0dec677e2b6a562790ce9cd2a77773a6995466cbba239689378317ea7f64a6d"
+		},
+		{
+			"dict_id": "13",
+			"dict_url": "http:\/\/inlovewith.space\/dev\/web\/dicts\/pass.txt",
+			"dict_hash": "17bee7c3ed96c8ea20e584d9a2cf61e0fb534e775de723e6ea8febf81d3590d2"
+		},
+		{
+			"dict_id": "11",
+			"dict_url": "http:\/\/inlovewith.space\/dev\/web\/dicts\/cracked.txt.gz",
+			"dict_hash": "82a330fca8b089c228225dcc7059ba43e618cba72cf10ee97ce56addaa61f6cd"
+		},
+		{
+			"dict_id": "8",
+			"dict_url": "http:\/\/inlovewith.space\/dev\/web\/dicts\/pinyin.txt.gz",
+			"dict_hash": "f76e5b224d28efa778492073a8fefb553d998b7593df7984a90eafaa2d5a9cd8"
+		}
+	]
+}
+```
+3. Client stats to brute and sends signal of the beginning of bruteforce in json at `http://yoursite.com/?put_job`:
+```
+{
+    "job_status": "started",
+    "task_id": id,
+    "dict_id": dict_id,
+    "user_key": user_key
+}
+```
+4. Client sends result of bruteforce in json at `http://yoursite.com/?put_job`:
+```
+{
+    'job_status': 'finished',  # Send key to server
+    'task_id': id,
+    'dict_id': dict_id,
+    'task_status': '2', // 2 if key was found, 3 if not
+    'dict_status': '1',
+    'net_key': key, // empty if key was not found
+    'user_key': user_key
+}
+```
 
-## Загрузка таска (put_job.php)
-На сервер в файл put_job.php в JSON формата {job_status:"статус", task_id: "task_id", dict_id:"dict_id", task_status="task_status", dict_status="dict_status", net_key;"net_key"} отправляют данные.
+> Client obtains `user_key` at first launch of client.py
 
-# Установка
-## База данных
-1. Создать базу wpa с пользователем, имеющим доступ к ней
-2. В файле настроек conf.php изменить параметры (db, user, pass, host) на те, с которым вы подключаетесь к базе
-3. Импортировать wpa.sql из папки db в вашу базу
+> If `benchmark.txt` is not exist, client runs hashcat in benchmark mode and sends brute speed to server
 
-## Загрузка файлов
-### В файле conf.php
-1. Изменить targetFolder на путь к папке dicts на вашем **сервере** (пример, /var/www/html/web/dicts)
-2. Изменить maxFileSize на максимальный размер загружаемых словарей (Внимание! Размер файла указывается в байтах, но с учетом того, что 1 байт = 1000 килобайт, и размер загружаемого словаря не может быть больше чем ограничение установленное в php.ini max_post_size и upload_max_filesize)
-3. Изменить site_url на полный путь (c http) до папки web на вашем сайте (пример, http://example.com/web/)
-4. cfg_tasks_targetFolder - путь к папке где лежат таски
-5. cfg_tasks_maxFileSize - максимальный размер таска
+> Every 60 seconds client sends to server at url `http://yoursite.com/?agents` json with key:
+>```
+>{
+>    "alive": user_key
+>}
+>```
